@@ -1,34 +1,34 @@
-## 测试地址
+## Test address
 
 `192.168.1.1:8080`
 
-## 接口约定
-接口使用基于 HTTP 协议的 [JSON RPC](http://json-rpc.org/) 方案，HTTP 请求方法必须为 POST, URL 为：/ , Content-Type 为：application/json
+## API description
+The API is based on HTTP protocol using [JSON RPC](http://json-rpc.org/)，HTTP request methods must be POST, URL is: / , Content-Type is: application/json
 
 **Request**
-* method: 方法，String
-* params: 参数，Array
+* method: Method, String
+* params: Parameters, Array
 * id: Request id, Integer
 
 **Response**
-* result: Json 对象，null 表示失败
-* error: Json 对象，null 表示成功，非 null 表示失败
+* result: Json object, null failed
+* error: Json object, null success，not null failed
 1. code: error code
 2. message: error message
 * id: Request id, Integer
 
-通用 error code:
+common error codes:
 * 1: invalid argument
 * 2: internal error
 * 3: service unavailable
 * 4: method not found
 * 5: service timeout
 
-## 资金接口
-**资金查询**
+## Balance API
+**Balance query**
 * method: `balance.query`
-* params: 不固定参数，第一个参数为用户ID，后面为资产名列表，如果列表为空，则返回用户所有资产情况
-1. user_id：用户 ID，Integer
+* params:  No fixed parameters, first param is user ID, followed by a list of asset names, if the list is empty, return all the assets of the user
+1. user_id: ID, Integer
 * result: {"asset": {"available": "amount", "freeze": "amount"}}
 * example: 
 
@@ -37,15 +37,15 @@
 "result": {"BTC": {"available": "1.10000000","freeze": "9.90000000"}}
 ```
 
-**资金变更**
+**Balance update**
 * method: `balance.update`
 * params: 
-1. user_id: 用户 ID，Integer
-2. asset: 资产名，String
-3. business: 业务类型，String
-4. business_id: 业务 ID，Integer, 多次相同 user_id, asset, business, business_id 的操作只会成功一次
-5. change: 变化金额，String, 负数表示扣除
-6. detail: Json 对象，附带信息
+1. user_id: ID, Integer
+2. asset: Asset, String
+3. business: Type of action, String
+4. business_id: Business ID, Integer (the same user_id, asset, business and business_id can only be executed once)
+5. change: Change amount, String, (negative number means deduct from the balance)
+6. detail: Json object with any extra information
 * result: "success"
 * error code:
 10. repeat update
@@ -53,20 +53,20 @@
 * example: 
 
 ```
-"params": [1, "BTC", "deposit", 100, "1.2345"]
+"params": [1, "BTC", "deposit", 100, "1.2345", {"metadata": 123}]
 "result": "success"
 ```
 
-**资金历史**
+**Balance history**
 * method: `balance.history`
 * params: 
-1. user_id: 用户 ID, Integer
-2. asset: 资产名，可以为空
-3. business: 业务，可以为空，多个业务以 ',' 分割
-3. start_time: 起始时间，0 表示不限制，Integer
-4. end_time: 结束时间，0 表示不限制, Integer
-5. offset: 偏移位置，Integer
-6. limit: 数量限制，Integer
+1. user_id: User ID, Integer
+2. asset: Asset name, can be empty
+3. business: Type of action, can be empty or mutiple entries split by ','
+3. start_time: Start time, 0 means no limit, Integer
+4. end_time: End time，0 means no limit, Integer
+5. offset: Offset position, Integer
+6. limit: Record limit, Integer
 * result:
 ```
 {
@@ -85,20 +85,20 @@
     ]
 ```
 
-## 交易接口
+## Trading API
 
-**下现价单**
+**Limit order**
 * method: `order.put_limit`
 * params:
-1. user_id: 用户 ID，Integer
-2. market: 市场名，String
-3. side: 1: 卖单, 2: 买单，Integer
-4. amount: 数量，String
-5. pride: 价格，String 
-6. taker_fee_rate: String, taker 费率
-7. maker_fee_rate: String, maker 费率
-8. source: String, 来源，最长不超过30个字节
-* result: 订单详情
+1. user_id: User ID, Integer
+2. market: Market, String
+3. side: 1: list ask, 2: list bid，Integer
+4. amount: Amount, String
+5. price: Price, String 
+6. taker_fee_rate: String, taker rate
+7. maker_fee_rate: String, maker reate
+8. source: String, source, max 30 bytes long
+* result: order details
 * error:
 10. balance not enough
 * example: 
@@ -107,16 +107,16 @@
 params: [1, "BTCCNY", 1, "10", "8000", "0.002", "0.001"]
 ```
 
-**下市价单**
+**Market order**
 * method: `order.put_market`
 * params:
-1. user_id: 用户 ID，Integer
-2. market: 市场名，String
-3. side: 1: 卖单, 2: 买单，Integer
-4. amount: 数量或金额，String
-5. taker_fee_rate: taker 费率
-6. source: String, 来源，最长不超过30个字节
-* result: 订单详情
+1. user_id: User ID, Integer
+2. market: Market, String
+3. side: 1: list ask, 2: list bid，Integer
+4. amount: Amount, String
+5. taker_fee_rate: taker rate
+6. source: String, source, max 30 bytes long
+* result: order details
 * error:
 10. balance not enough
 * example:
@@ -125,21 +125,21 @@ params: [1, "BTCCNY", 1, "10", "8000", "0.002", "0.001"]
 params: '[1, "BTCCNY", 1, "10","0.002"]'
 ```
 
-**取消订单**
+**Cancel order**
 * method: `order.cancel`
 * params:
-1. user_id: 用户ID
-2. market：市场
-3. order_id： 订单ID
-* result: 订单详情
+1. user_id: User ID
+2. market: Market
+3. order_id: Order ID
+* result: order details
 * error:
 10. order not found
 11. user not match
 
-**成交详情**
+**Transation details**
 * method: `order.deals`
 * params:
-1. order_id: 订单ID, Integer
+1. order_id: Order ID, Integer
 2. offset
 3. limit
 * result:
@@ -151,35 +151,35 @@ params: '[1, "BTCCNY", 1, "10","0.002"]'
     "limit":
     "records": [
         {
-            "id": 成交ID
-            "time": 时间戳
-            "user": 用户ID
-            "role": 角色，1：Maker, 2: Taker
-            "amount": 数量
-            "price": 价格
-            "deal": 成交金额
-            "fee": 费用
-            "deal_order_id": 对手交易ID
+            "id": transaction ID
+            "time": timestamp
+            "user": user ID
+            "role": actor 1: Maker, 2: Taker
+            "amount": amount
+            "price": price
+            "deal": transaction amount
+            "fee": fee
+            "deal_order_id": counterparty transaction ID
         }
     ...
     ]
 ```
 
-**订单列表**
+**Order book**
 * method: `order.book`
 * params:
 1. market:
-2. side: 方向，1：卖单，2：买单
+2. side: direction，1: ask，2: bid
 3. offset:
 4. limit:
 * result:
 
-**订单深度**
+**Order depth**
 * method: `order.depth`
 * params:
-1. market：市场名
-2. limit: 数量限制，Integer
-3. interval: 间隔，String, 比如 "1" 表示间隔 1 个单位, "0" 表示无间隔
+1. market: Market name
+2. limit: Limit, Integer
+3. interval: Interval，String, eg: "1" means intervals of 1 unit, "0" mean no interval
 * result:
 
 ```
@@ -199,13 +199,13 @@ params: '[1, "BTCCNY", 1, "10","0.002"]'
 }
 ```
 
-**查询未成交订单**
+**Order pending**
 * method: `order.pending`
 * params:
-1. user_id: 用户 ID，Integer
-2. market: 市场名，String
-3. offset: 偏移量，Integer
-4. limit: 限制量，Integer
+1. user_id: User ID, Integer
+2. market: Market, String
+3. offset: Offet, Integer
+4. limit: Limit, Integer
 * result:
 * example:
 
@@ -222,8 +222,8 @@ params: '[1, "BTCCNY", 1, "10","0.002"]'
             "mtime": 1492697636.238869,
             "market": "BTCCNY",
             "user": 2,
-            "type": 1, // 1: 限价单，2：市价单
-            "side": 2, // 1：卖单，2：买单
+            "type": 1, // 1: limit order，2: market order
+            "side": 2, // 1: ask，2: bid
             "amount": "1.0000".
             "price": "7000.00",
             "taker_fee": "0.0020",
@@ -237,45 +237,45 @@ params: '[1, "BTCCNY", 1, "10","0.002"]'
 }
 ```
 
-**未成交订单详情**
+**Pending order details**
 * method: `order.pending_detail`
 * params:
 1. market:
-2. order_id: 订单ID，Interger
+2. order_id: Order ID, Interger
 * result:
 
-**查询已成交订单**
+**Orders completed**
 * method: `order.finished`
 * params:
-1. user_id: 用户 ID，Integer
-2. market: 市场名，String
-3. start_time: 起始时间，0 表示不限制，Integer
-4. end_time: 结束时间，0 表示不限制, Integer
-5. offset: 偏移量，Integer
-6. limit: 限制量，Integer
-7. side: 方向，0不限，1卖单，2买单
+1. user_id: User ID, Integer
+2. market: Market, String
+3. start_time: Start time, 0 means no limit, Integer
+4. end_time: End time, 0 means no limit, Integer
+5. offset: Offset, Integer
+6. limit: Limit, Integer
+7. side: direction，0 open/not-limited??, 1 ask, 2 bid
 * result:
 
-**已成交订单详情**
+**Order completed details**
 * method: `order.finished_detail`
 * params:
-1. order_id: 订单ID，Interger
+1. order_id: Order ID, Interger
 * result:
 
-## 行情接口
+## Market API
 
-**市场价格**
+**Market price**
 * method: `market.last`
 * params:
 1. market
 * result: "price" 
 
-**成交历史**
+**Market history**
 * method: `market.deals`
 * params:
 1. market:
-2. limit: 数量，不超过 10000
-3. last_id: id 限制
+2. limit: Integer，not over 10000
+3. last_id: Last id 
 * result:
 
 ```
@@ -297,13 +297,13 @@ params: '[1, "BTCCNY", 1, "10","0.002"]'
 }
 ```
 
-**用户成交历史**
+**User transaction history**
 * method: `market.user_deals`
 * params:
-1. user_id: 用户 ID，Integer
-2. market: 市场名，String
-3. offset: 偏移量，Integer
-4. limit: 限制量，Integer
+1. user_id: User ID, Integer
+2. market: Market name, String
+3. offset: Offset, Integer
+4. limit: Limit, Integer
 * result:
 
 ```
@@ -312,16 +312,16 @@ params: '[1, "BTCCNY", 1, "10","0.002"]'
     "limit":
     "records": [
         {
-            "id": 成交ID
-            "time": 时间戳
-            "user": 用户ID
-            "side": 方向，1：卖单，2：买单
-            "role": 角色，1：Maker, 2: Taker
-            "amount": 数量
-            "price": 价格
-            "deal": 成交金额
-            "fee": 费用
-            "deal_order_id": 对手交易ID
+            "id": transaction ID
+            "time": timestamp
+            "user": user ID
+            "side": direction, 1: ask, 2: bid
+            "role": actor, 1: maker, 2: taker
+            "amount": amount
+            "price": price
+            "deal": transaction amount
+            "fee": fee
+            "deal_order_id": counterparty transaction ID
         }
     ...
     ]
@@ -331,32 +331,32 @@ params: '[1, "BTCCNY", 1, "10","0.002"]'
 **KLine**
 * method: `market.kline`
 * params:
-1. market: 市场
-2. start: 开始时间，Integer
-3. end: 结束时间, Integer
-4. interval: 周期秒数, Integer
+1. market: Market
+2. start: Start time, Integer
+3. end: End time, Integer
+4. interval: Number of seconds, Integer
 * result:
 
 ```
 "result": [
     [
-        1492358400, 时间
-        "7000.00",  开盘
-        "8000.0",   收盘
-        "8100.00",  最高
-        "6800.00",  最低
-        "1000.00"   成交量
-        "123456.78" 成交额
-        "BTCCNY"    市场名
+        1492358400, time
+        "7000.00",  open
+        "8000.0",   close
+        "8100.00",  high
+        "6800.00",  low
+        "1000.00"   volume
+        "123456.78" turnover
+        "BTCCNY"    market name
     ]
 ]
 ```
 
-**市场状态**
+**Market status**
 * method: `market.status`
 * params:
-1. market: 市场名
-2. period: 周期秒数，Integer, 比如 86400 表示过去 24 小时
+1. market: Market name
+2. period: Number of seconds, Integer, such as 86400 for the past 24 hours
 * result:
 
 ```
@@ -371,19 +371,19 @@ params: '[1, "BTCCNY", 1, "10","0.002"]'
 }
 ```
 
-**今日市场状态**
+**Todays market status**
 * method: `market.status_today`
 * params:
-1. market: 市场名
+1. market: Market name
 * result:
 
 ```
 {
-    "open": 今日开盘
-    "last": 最新价格
-    "high": 最高价格
-    "low":  最低价格
-    "deal": 24小时成交额
-    "volume": 24小时成交量
+    "open": todays open
+    "last": latest price
+    "high": high price
+    "low":  lowest price
+    "deal": 24 hour turnover
+    "volume": 24 hour volume
 }
 ```
