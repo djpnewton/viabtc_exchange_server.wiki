@@ -136,7 +136,7 @@ params: '[1, "BTCCNY", 1, "10","0.002"]'
 10. order not found
 11. user not match
 
-**Transation details**
+**Order Transations**
 * method: `order.deals`
 * params:
 1. order_id: Order ID, Integer
@@ -199,7 +199,7 @@ params: '[1, "BTCCNY", 1, "10","0.002"]'
 }
 ```
 
-**Order pending**
+**Orders pending**
 * method: `order.pending`
 * params:
 1. user_id: User ID, Integer
